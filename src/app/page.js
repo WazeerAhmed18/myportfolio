@@ -1,29 +1,28 @@
-"use client";
-import dynamic from 'next/dynamic';
-import '../app/globals.css';
-
-
-// Dynamically import each component with SSR disabled
-const Hero = dynamic(() => import('@/Components/Hero'), { ssr: false });
-const Navbar = dynamic(() => import('../Components/Navbar'), { ssr: false });
-const MouseCircle = dynamic(() => import('@/Components/MouseCircle'), { ssr: false });
-const About = dynamic(() => import('@/Components/About'), { ssr: false });
-const AboutNew = dynamic(() => import('../Components/AboutNew'), { ssr: false });
-const Contact = dynamic(() => import('@/Components/Contact'), { ssr: false });
-const Footer = dynamic(() => import('../Components/Footer'), { ssr: false });
-const Projects = dynamic(() => import('@/Components/Projects'), { ssr: false });
+import AppShell from "@/Components/AppShell";
+import Navbar from "@/Components/Navbar";
+import Hero from "@/Components/Hero";
+import About from "@/Components/About";
+import Experience from "@/Components/Experience";
+import Skills from "@/Components/Skills";
+import Projects from "@/Components/Projects";
+import Education from "@/Components/Education";
+import Contact from "@/Components/Contact";
+import Footer from "@/Components/Footer";
 
 export default function Home() {
   return (
-    <div className="">
-      <MouseCircle />
+    <AppShell>
       <Navbar />
-      <Hero />
-      <AboutNew />
-      <About />
-      <Projects />
-      <Contact />
+      <main id="main">
+        <Hero />
+        <About />
+        <Experience />
+        <Skills />
+        <Projects />
+        <Education />
+        <Contact />
+      </main>
       <Footer />
-    </div>
+    </AppShell>
   );
 }
