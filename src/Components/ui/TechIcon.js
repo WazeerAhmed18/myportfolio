@@ -2,8 +2,8 @@ import Image from "next/image";
 import { tech } from "@/data/tech";
 
 /**
- * Renders a technology's official mark. `colored` paints it in its brand colour;
- * otherwise it inherits currentColor (image-based marks are desaturated instead).
+ * Renders a technology's official mark. `colored` paints it in its brand colour
+ * (monochrome marks follow the text colour); otherwise it inherits currentColor.
  */
 export default function TechIcon({ id, size = 20, colored = false, className = "", title = true }) {
   const t = tech[id];
@@ -26,7 +26,7 @@ export default function TechIcon({ id, size = 20, colored = false, className = "
     <Icon
       size={size}
       className={className}
-      style={colored ? { color: t.color } : undefined}
+      style={colored && t.color ? { color: t.color } : undefined}
       aria-label={title ? t.name : undefined}
       aria-hidden={title ? undefined : true}
       role={title ? "img" : undefined}
@@ -38,8 +38,8 @@ export function TechChip({ id }) {
   const t = tech[id];
   if (!t) return null;
   return (
-    <span className="chip transition-colors duration-300 hover:border-white/25 hover:text-paper">
-      <TechIcon id={id} size={13} colored title={false} />
+    <span className="chip transition-colors duration-300 hover:border-fg/30 hover:text-fg">
+      <TechIcon id={id} size={12} colored title={false} />
       {t.name}
     </span>
   );

@@ -26,7 +26,8 @@ export function MaskText({ text, className = "", delay = 0, stagger = 0.06, as =
   const trigger = animate === undefined ? { whileInView: "show", viewport: { once: true, amount: 0.6 } } : { animate: animate ? "show" : "hidden" };
 
   return (
-    <MotionTag className={className} initial="hidden" {...trigger} aria-label={text}>
+    <MotionTag className={className} initial="hidden" {...trigger}>
+      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
         <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden="true">
           <motion.span

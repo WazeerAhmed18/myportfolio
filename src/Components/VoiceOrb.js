@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
 
+/** Reads theme tokens ("R G B" channels) from :root so the canvas follows light/dark. */
+function readPalette() {
+  const s = getComputedStyle(document.documentElement);
+  const ch = (name) => s.getPropertyValue(name).trim().split(/\s+/).join(",");
+  return { fg: ch("--fg"), accent: ch("--accent"), warm: ch("--warm") };
+}
+
 /**
  * A canvas "voice agent" visual: radial waveform bars that breathe like speech
  * and lean toward the pointer. Pauses off-screen / in background tabs, static for reduced motion.
@@ -12,21 +19,22 @@ export default function VoiceOrb({ className = "" }) {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const BARS = 132;
+    const BARS = 120;
 
     let w = 0;
     let h = 0;
-    let dpr = 1;
     let raf = 0;
     let running = false;
     let t = 0;
     let last = performance.now();
     let energy = 0.4;
+    let pal = readPalette();
     const pointer = { x: 0, y: 0, active: 0, target: 0, speed: 0 };
+    const rgba = (c, a) => `rgba(${c},${a})`;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = rect.width;
       h = rect.height;
       canvas.width = Math.round(w * dpr);
@@ -39,7 +47,7 @@ export default function VoiceOrb({ className = "" }) {
       t += dt;
       const cx = w / 2;
       const cy = h / 2;
-      const R = Math.min(w, h) * 0.27;
+      const R = Math.min(w, h) * 0.26;
 
       // Speech-like envelope: syllable bursts riding a slow phrase.
       const phrase = 0.55 + 0.45 * Math.sin(t * 0.7);
@@ -48,68 +56,65 @@ export default function VoiceOrb({ className = "" }) {
       energy += (targetEnergy - energy) * Math.min(1, dt * 6);
       pointer.active += (pointer.target - pointer.active) * Math.min(1, dt * 4);
       pointer.speed *= 0.92;
-
       const pAngle = Math.atan2(pointer.y - cy, pointer.x - cx);
 
       ctx.clearRect(0, 0, w, h);
 
       // Orbit rings
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(237,234,227,0.08)";
+      ctx.strokeStyle = rgba(pal.fg, 0.08);
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.75, 0, Math.PI * 2);
+      ctx.arc(cx, cy, R * 1.78, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(t * 0.12);
-      ctx.setLineDash([2, 10]);
-      ctx.strokeStyle = "rgba(237,234,227,0.18)";
+      ctx.setLineDash([2, 9]);
+      ctx.strokeStyle = rgba(pal.fg, 0.22);
       ctx.beginPath();
-      ctx.arc(0, 0, R * 1.42, 0, Math.PI * 2);
+      ctx.arc(0, 0, R * 1.44, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      // orbiting node
-      ctx.fillStyle = "#D4FF3A";
+      ctx.fillStyle = rgba(pal.accent, 1);
       ctx.beginPath();
-      ctx.arc(R * 1.42, 0, 3, 0, Math.PI * 2);
+      ctx.arc(R * 1.44, 0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rgba(pal.warm, 1);
+      ctx.beginPath();
+      ctx.arc(-R * 1.44, 0, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Core
+      // Core glow
       const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.95);
-      glow.addColorStop(0, `rgba(212,255,58,${0.1 + energy * 0.1})`);
-      glow.addColorStop(1, "rgba(212,255,58,0)");
+      glow.addColorStop(0, rgba(pal.accent, 0.12 + energy * 0.12));
+      glow.addColorStop(1, rgba(pal.accent, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, R * 0.95, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(237,234,227,0.22)";
+      ctx.strokeStyle = rgba(pal.fg, 0.18);
       ctx.beginPath();
       ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2);
       ctx.stroke();
 
       // Waveform bars
       ctx.lineCap = "round";
+      ctx.lineWidth = 2;
       for (let i = 0; i < BARS; i++) {
         const a = (i / BARS) * Math.PI * 2;
-        const n =
-          Math.sin(a * 3 + t * 1.4) * 0.45 +
-          Math.sin(a * 7 - t * 2.3) * 0.3 +
-          Math.sin(a * 13 + t * 3.7) * 0.25;
+        const n = Math.sin(a * 3 + t * 1.4) * 0.45 + Math.sin(a * 7 - t * 2.3) * 0.3 + Math.sin(a * 13 + t * 3.7) * 0.25;
         const facing = Math.pow(Math.max(0, Math.cos(a - pAngle)), 4) * pointer.active;
         const len = R * (0.04 + energy * 0.3 * (0.55 + 0.45 * n) + facing * 0.35);
-        const r0 = R;
         const r1 = R + Math.max(2, len);
         const cos = Math.cos(a);
         const sin = Math.sin(a);
         const intensity = Math.min(1, 0.25 + len / (R * 0.4));
-        ctx.strokeStyle =
-          facing > 0.15 ? `rgba(212,255,58,${0.4 + facing * 0.6})` : `rgba(237,234,227,${0.18 + intensity * 0.55})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = facing > 0.15 ? rgba(pal.accent, 0.45 + facing * 0.55) : rgba(pal.fg, 0.14 + intensity * 0.5);
         ctx.beginPath();
-        ctx.moveTo(cx + cos * r0, cy + sin * r0);
+        ctx.moveTo(cx + cos * R, cy + sin * R);
         ctx.lineTo(cx + cos * r1, cy + sin * r1);
         ctx.stroke();
       }
@@ -123,7 +128,7 @@ export default function VoiceOrb({ className = "" }) {
         const mid = 1 - Math.abs(i - (cols - 1) / 2) / cols;
         const amp = (0.25 + energy * 0.75) * mid * (0.6 + 0.4 * Math.sin(t * 5 + i * 1.7));
         const hh = Math.max(3, R * 0.55 * amp);
-        ctx.strokeStyle = i === (cols - 1) / 2 ? "#D4FF3A" : "rgba(237,234,227,0.85)";
+        ctx.strokeStyle = i === (cols - 1) / 2 ? rgba(pal.accent, 1) : rgba(pal.fg, 0.8);
         ctx.beginPath();
         ctx.moveTo(startX + i * gap, cy - hh / 2);
         ctx.lineTo(startX + i * gap, cy + hh / 2);
@@ -153,14 +158,19 @@ export default function VoiceOrb({ className = "" }) {
       const rect = canvas.getBoundingClientRect();
       const nx = e.clientX - rect.left;
       const ny = e.clientY - rect.top;
-      const dx = nx - pointer.x;
-      const dy = ny - pointer.y;
-      pointer.speed = Math.min(1, pointer.speed + Math.hypot(dx, dy) / 900);
+      pointer.speed = Math.min(1, pointer.speed + Math.hypot(nx - pointer.x, ny - pointer.y) / 900);
       pointer.x = nx;
       pointer.y = ny;
       const dist = Math.hypot(nx - w / 2, ny - h / 2);
       pointer.target = Math.max(0, 1 - dist / (Math.max(w, h) * 0.9));
     };
+
+    // Re-read colours when the theme class changes.
+    const mo = new MutationObserver(() => {
+      pal = readPalette();
+      if (!running) draw(0);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
     io.observe(canvas);
@@ -174,6 +184,7 @@ export default function VoiceOrb({ className = "" }) {
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stop();
+      mo.disconnect();
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);

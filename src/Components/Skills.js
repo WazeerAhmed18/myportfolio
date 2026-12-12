@@ -1,132 +1,132 @@
 "use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { skillGroups } from "@/data/portfolio";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { clientWork, experience, projects, skillGroups } from "@/data/portfolio";
 import { tech } from "@/data/tech";
-import SectionLabel from "./ui/SectionLabel";
-import { MaskText, Reveal, EASE } from "./ui/Reveal";
+import SectionHeader from "./ui/SectionHeader";
+import { Reveal, EASE } from "./ui/Reveal";
 import TechIcon from "./ui/TechIcon";
 
-const allSkills = skillGroups.flatMap((g) => g.skills.map((id) => ({ id, group: g.id })));
+/** Where each technology shows up across roles, products and personal projects. */
+function buildUsage() {
+  const usage = {};
+  const add = (id, entry) => (usage[id] ||= []).push(entry);
+  experience.forEach((j) => j.stack.forEach((id) => add(id, { kind: "Role", name: j.company, detail: j.role })));
+  clientWork.forEach((w) => w.stack.forEach((id) => add(id, { kind: "Product", name: w.title, detail: w.company })));
+  projects.forEach((p) => p.stack.forEach((id) => add(id, { kind: "Project", name: p.title, detail: p.kind })));
+  return usage;
+}
 
-function MarqueeRow({ items, reverse = false, speed = "45s" }) {
-  const doubled = [...items, ...items];
+const groupOf = Object.fromEntries(skillGroups.flatMap((g) => g.skills.map((id) => [id, g.label])));
+
+function Inspector({ id, usage }) {
+  const t = tech[id];
+  const items = usage[id] || [];
   return (
-    <div className="marquee-mask marquee-pause overflow-hidden py-3" aria-hidden="true">
-      <div className={`flex w-max gap-4 ${reverse ? "animate-marquee-rev" : "animate-marquee"}`} style={{ "--marquee-speed": speed }}>
-        {doubled.map((id, i) => (
-          <div
-            key={`${id}-${i}`}
-            className="group flex items-center gap-4 rounded-full border border-white/10 bg-white/[0.02] py-3 pl-3 pr-7 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.05]"
-          >
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-ink-700 text-paper/50 transition-colors duration-300 group-hover:text-paper">
-              <span className="opacity-70 transition-opacity group-hover:opacity-100" style={{ color: tech[id].color }}>
-                <TechIcon id={id} size={22} colored title={false} />
-              </span>
+    <div className="rounded-[24px] border border-line bg-surface p-6 shadow-soft" aria-live="polite">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: EASE }}>
+          <div className="flex items-center gap-4">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line bg-bg">
+              <TechIcon id={id} size={28} colored title={false} />
             </span>
-            <span className="whitespace-nowrap text-xl font-medium tracking-tight text-paper-dim transition-colors group-hover:text-paper sm:text-2xl">
-              {tech[id].name}
-            </span>
+            <div>
+              <p className="label">{groupOf[id]}</p>
+              <p className="mt-1 text-xl font-semibold tracking-tight">{t.name}</p>
+            </div>
           </div>
-        ))}
-      </div>
+
+          <p className="label mt-6">{items.length ? `Used in ${items.length} place${items.length > 1 ? "s" : ""}` : "In my toolkit"}</p>
+          {items.length ? (
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {items.map((u) => (
+                <li key={`${u.kind}-${u.name}`} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{u.name}</span>
+                    <span className="block truncate text-[12px] text-muted">{u.detail}</span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                      u.kind === "Role" ? "bg-accent/10 text-accent" : u.kind === "Product" ? "bg-warm/10 text-warm" : "bg-raised text-muted"
+                    }`}
+                  >
+                    {u.kind}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-[14px] leading-relaxed text-muted">Part of my day-to-day toolkit, not tied to a specific role or project listed here.</p>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
 
-function SkillTile({ id, lit, index }) {
-  const t = tech[id];
-  return (
-    <motion.li
-      layout
-      className="relative"
-      animate={{ opacity: lit ? 1 : 0.22, scale: lit ? 1 : 0.94, filter: lit ? "grayscale(0)" : "grayscale(1)" }}
-      transition={{ duration: 0.5, ease: EASE }}
-    >
-      <div style={{ animation: lit ? `skillfloat 6s ease-in-out ${(index % 5) * 0.4}s infinite` : "none" }}>
-      <div
-        className="group relative flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-ink-800 transition-transform duration-500 hover:-translate-y-1.5"
-      >
-        <span
-          className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ boxShadow: `inset 0 0 0 1px ${t.color}66, 0 20px 50px -20px ${t.color}55` }}
-          aria-hidden="true"
-        />
-        <span className="transition-transform duration-500 group-hover:scale-110">
-          <TechIcon id={id} size={36} colored={lit} title={false} />
-        </span>
-        <span className="px-2 text-center font-mono text-[10px] uppercase tracking-wider text-paper-dim sm:text-[11px]">{t.name}</span>
-      </div>
-      </div>
-    </motion.li>
-  );
-}
-
 export default function Skills() {
-  const [active, setActive] = useState("all");
-  const tabs = [{ id: "all", label: "Everything", skills: allSkills.map((s) => s.id) }, ...skillGroups];
+  const usage = useMemo(buildUsage, []);
+  const [selected, setSelected] = useState("react");
 
   return (
-    <section id="skills" className="relative overflow-hidden border-t border-white/10 py-28 sm:py-40" aria-labelledby="skills-title">
+    <section id="skills" className="relative border-t border-line py-20 sm:py-28" aria-labelledby="skills-title">
       <div className="shell">
-        <SectionLabel index="03">Skills &amp; toolkit</SectionLabel>
-        <h2 id="skills-title" className="mt-8 text-display font-semibold">
-          <MaskText text="A toolkit for" className="block" />
-          <MaskText text="the whole stack" className="block font-serif font-normal italic text-paper/90" delay={0.15} />
-        </h2>
-      </div>
+        <SectionHeader
+          index="03"
+          kicker="Skills"
+          id="skills-title"
+          title="A full-stack toolkit,"
+          accent="with receipts."
+          intro="Every tool below is mapped to where I've used it. Hover or tap a technology to see the roles, products and projects behind it."
+        />
 
-      <div className="mt-16 space-y-1">
-        <MarqueeRow items={skillGroups[0].skills.concat(skillGroups[1].skills)} speed="55s" />
-        <MarqueeRow items={skillGroups[2].skills.concat(skillGroups[3].skills)} reverse speed="50s" />
-      </div>
-
-      <div className="shell mt-24 grid gap-12 lg:grid-cols-12">
-        <Reveal className="lg:col-span-4">
-          <p className="max-w-sm text-paper-dim">
-            Pick a layer to see the tools I work with, from the interface down to the database and the pipeline that ships it.
-          </p>
-          <div role="tablist" aria-label="Skill categories" className="mt-8 flex flex-wrap gap-2 lg:flex-col lg:gap-0">
-            {tabs.map((tab) => {
-              const selected = active === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={selected}
-                  aria-controls="skills-panel"
-                  onClick={() => setActive(tab.id)}
-                  onMouseEnter={() => setActive(tab.id)}
-                  className={`group relative flex items-center justify-between gap-6 rounded-full border px-4 py-2 text-left transition-colors duration-300 lg:rounded-none lg:border-0 lg:border-b lg:px-0 lg:py-5 ${
-                    selected ? "border-signal/50 text-paper lg:border-white/10" : "border-white/10 text-paper-mute hover:text-paper"
-                  }`}
-                >
-                  <span className="flex items-center gap-4">
-                    <span className={`hidden font-mono text-xs lg:inline ${selected ? "text-signal" : ""}`}>
-                      {String(tab.skills.length).padStart(2, "0")}
-                    </span>
-                    <span className="text-base font-medium lg:text-3xl lg:tracking-tight">
-                      {selected ? <span className="font-serif font-normal italic">{tab.label}</span> : tab.label}
-                    </span>
-                  </span>
-                  {selected && (
-                    <motion.span layoutId="skills-arrow" className="hidden text-signal lg:block" aria-hidden="true">
-                      →
-                    </motion.span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        <div className="lg:col-span-8">
-          <ul id="skills-panel" role="tabpanel" aria-label={tabs.find((t) => t.id === active)?.label} className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-            {allSkills.map((s, i) => (
-              <SkillTile key={s.id} id={s.id} index={i} lit={active === "all" || active === s.group} />
+        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="min-w-0 space-y-3 lg:col-span-8">
+            {skillGroups.map((g, gi) => (
+              <Reveal key={g.id} delay={gi * 0.06} className="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-[140px_1fr] sm:items-center sm:p-5">
+                <div className="flex items-baseline gap-2 sm:block">
+                  <h3 className="font-medium tracking-tight">{g.label}</h3>
+                  <p className="font-mono text-[11px] text-subtle sm:mt-1">{String(g.skills.length).padStart(2, "0")} tools</p>
+                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {g.skills.map((id) => {
+                    const isSel = selected === id;
+                    const count = usage[id]?.length || 0;
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelected(id)}
+                          onPointerEnter={(e) => e.pointerType === "mouse" && setSelected(id)}
+                          onFocus={() => setSelected(id)}
+                          aria-pressed={isSel}
+                          className={`group relative flex items-center gap-2 rounded-xl border px-3 py-2 text-[13px] transition-all duration-300 ${
+                            isSel ? "border-accent bg-accent/[0.07] text-fg shadow-soft" : "border-line bg-bg text-muted hover:border-fg/30 hover:text-fg"
+                          }`}
+                        >
+                          <span className={`transition-[filter,opacity] duration-300 ${isSel ? "" : "opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0"}`}>
+                            <TechIcon id={id} size={16} colored title={false} />
+                          </span>
+                          {tech[id].name}
+                          {count > 0 && (
+                            <span className={`ml-0.5 rounded-md px-1 font-mono text-[10px] ${isSel ? "bg-accent text-on-accent" : "bg-raised text-subtle"}`} aria-label={`used in ${count}`}>
+                              {count}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Reveal>
             ))}
-          </ul>
+          </div>
+
+          <div className="min-w-0 lg:col-span-4">
+            <div className="lg:sticky lg:top-24">
+              <Inspector id={selected} usage={usage} />
+            </div>
+          </div>
         </div>
       </div>
     </section>

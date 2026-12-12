@@ -1,6 +1,6 @@
 /**
  * Single source of truth for portfolio content.
- * Facts here come from /public/CV1.pdf, /public/CV.pdf and the previous site's config.
+ * Facts here come from /public/CV1.pdf and the previous site's config.
  * Edit this file to update the site — components only render what is here.
  */
 
@@ -38,6 +38,7 @@ export const navLinks = [
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "work", label: "Work" },
+  { id: "education", label: "Education" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -66,7 +67,8 @@ export const experience = [
   {
     company: "Vknowlabs",
     role: "Software Engineer",
-    period: "Current",
+    domain: "AI voice agents · Real-time",
+    period: " Mar 2026 — Current",
     location: "Chennai",
     summary:
       "Building the web layer for AI-powered voice agents — real-time conversation interfaces, operational dashboards, and the integrations that connect them to backend services.",
@@ -82,7 +84,8 @@ export const experience = [
   {
     company: "CapMinds",
     role: "Junior ReactJS Developer",
-    period: "Nov 2024",
+    domain: "Healthcare · EHR",
+    period: "Nov 2024 — Jan 2026",
     location: "Chennai",
     summary:
       "Core features for the Billing and Scheduling modules of an Electronic Health Record (EHR) system, focused on clinical efficiency.",
@@ -97,6 +100,7 @@ export const experience = [
   {
     company: "Weboin Technologies",
     role: "Frontend Developer",
+    domain: "Precious-metals commerce",
     period: "May — Nov 2024",
     location: "Chennai",
     summary:
@@ -132,16 +136,6 @@ export const projects = [
     stack: ["html", "css", "javascript"],
     live: "https://wazeerahmed18.github.io/netflix-clone/",
     repo: "https://github.com/WazeerAhmed18/netflix-clone",
-  },
-  {
-    title: "Nostra",
-    kind: "E-commerce storefront",
-    description:
-      "A responsive fashion storefront landing page — product-led hero, clean typography and layouts that hold up from phone to desktop.",
-    image: "nostra",
-    stack: ["html", "css", "javascript"],
-    live: "https://wazeerahmed18.github.io/Nostra/",
-    repo: "https://github.com/WazeerAhmed18/Nostra",
   },
 ];
 

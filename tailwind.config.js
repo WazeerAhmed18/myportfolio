@@ -1,5 +1,9 @@
+/** Theme colours are CSS variables (RGB channels) defined in globals.css for light and dark. */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: "class",
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/Components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,23 +12,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: {
-          DEFAULT: "#0B0B0C",
-          900: "#0B0B0C",
-          800: "#121214",
-          700: "#19191C",
-          600: "#232327",
-          500: "#2E2E33",
-        },
-        paper: {
-          DEFAULT: "#EDEAE3",
-          dim: "#A9A6A0",
-          mute: "#76736E",
-        },
-        signal: {
-          DEFAULT: "#D4FF3A",
-          dim: "#A8CC2A",
-        },
+        bg: token("bg"),
+        surface: token("surface"),
+        raised: token("raised"),
+        fg: token("fg"),
+        muted: token("muted"),
+        subtle: token("subtle"),
+        line: token("line"),
+        accent: token("accent"),
+        "on-accent": token("on-accent"),
+        warm: token("warm"),
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
@@ -32,35 +29,32 @@ module.exports = {
         serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
       },
       fontSize: {
-        mega: ["clamp(3.6rem, 13vw, 13.5rem)", { lineHeight: "0.86", letterSpacing: "-0.045em" }],
-        display: ["clamp(2.6rem, 6.4vw, 6.2rem)", { lineHeight: "0.95", letterSpacing: "-0.035em" }],
+        h1: ["clamp(2.5rem, 5.2vw, 4.25rem)", { lineHeight: "1", letterSpacing: "-0.04em" }],
+        h2: ["clamp(1.75rem, 3vw, 2.5rem)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        h3: ["clamp(1.125rem, 1.5vw, 1.3rem)", { lineHeight: "1.3", letterSpacing: "-0.015em" }],
+        lead: ["clamp(1.05rem, 1.3vw, 1.175rem)", { lineHeight: "1.6", letterSpacing: "-0.005em" }],
       },
       maxWidth: {
-        shell: "1440px",
+        shell: "1240px",
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgb(var(--shadow) / 0.06), 0 8px 24px -12px rgb(var(--shadow) / 0.18)",
+        lift: "0 2px 4px rgb(var(--shadow) / 0.06), 0 24px 60px -24px rgb(var(--shadow) / 0.35)",
       },
       keyframes: {
-        marquee: {
-          from: { transform: "translateX(0)" },
-          to: { transform: "translateX(-50%)" },
-        },
-        "marquee-rev": {
-          from: { transform: "translateX(-50%)" },
-          to: { transform: "translateX(0)" },
-        },
+        marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         pulseDot: {
-          "0%, 100%": { boxShadow: "0 0 0 0 rgba(212,255,58,0.55)" },
-          "50%": { boxShadow: "0 0 0 7px rgba(212,255,58,0)" },
+          "0%, 100%": { boxShadow: "0 0 0 0 rgb(var(--accent) / 0.5)" },
+          "50%": { boxShadow: "0 0 0 6px rgb(var(--accent) / 0)" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
+        bar: { "0%, 100%": { transform: "scaleY(0.35)" }, "50%": { transform: "scaleY(1)" } },
+        blink: { "0%, 49%": { opacity: "1" }, "50%, 100%": { opacity: "0" } },
       },
       animation: {
         marquee: "marquee var(--marquee-speed, 40s) linear infinite",
-        "marquee-rev": "marquee-rev var(--marquee-speed, 40s) linear infinite",
         "pulse-dot": "pulseDot 2.2s ease-in-out infinite",
-        float: "float 6s ease-in-out infinite",
+        bar: "bar 1.1s ease-in-out infinite",
+        blink: "blink 1s step-end infinite",
       },
     },
   },

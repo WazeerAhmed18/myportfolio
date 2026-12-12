@@ -1,181 +1,107 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { projects, clientWork } from "@/data/portfolio";
-import { tech } from "@/data/tech";
 import netImg from "@/assets/net.png";
-import nostraImg from "@/assets/web.jpg";
-import SectionLabel from "./ui/SectionLabel";
-import { MaskText, Reveal, EASE } from "./ui/Reveal";
+import SectionHeader from "./ui/SectionHeader";
+import { Reveal, EASE } from "./ui/Reveal";
+import { TechChip } from "./ui/TechIcon";
 import TechIcon from "./ui/TechIcon";
 
-const images = { net: netImg, nostra: nostraImg };
+const images = { net: netImg };
 
-function ExternalArrow() {
-  return (
-    <svg viewBox="0 0 12 12" className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <path d="M3 9l6-6M4 3h5v5" />
-    </svg>
-  );
+/** Production work first (private, illustrated), then public personal builds (screenshots + links). */
+const works = [
+  ...clientWork.map((w) => ({ ...w, type: "Production", meta: w.company })),
+  ...projects.map((p) => ({ ...p, type: "Personal", meta: p.kind })),
+];
+
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return desktop;
 }
 
-/** Browser-framed preview that tilts toward the pointer. */
-function Preview({ project }) {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 150, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 150, damping: 18 });
-  const imgX = useTransform(sry, (v) => v * -1.2);
-  const imgY = useTransform(srx, (v) => v * 1.2);
+/* ---------- Illustrative, animated visuals for private production work ---------- */
+// Rounded so server and client render identical styles (no hydration mismatch).
+const BARS = Array.from({ length: 36 }, (_, i) => ({
+  h: Math.round(25 + Math.abs(Math.sin(i * 0.55)) * 75),
+  o: Math.round((0.35 + Math.abs(Math.cos(i * 0.4)) * 0.65) * 100) / 100,
+  delay: Math.round((i % 9) * -12) / 100,
+}));
 
-  const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 10);
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
-  };
-  const reset = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
-  return (
-    <a
-      href={project.live}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-cursor="Visit"
-      aria-label={`Open the ${project.title} live demo`}
-      className="block [perspective:1200px]"
-      onPointerMove={onMove}
-      onPointerLeave={reset}
-    >
-      <motion.div
-        style={{ rotateX: srx, rotateY: sry }}
-        className="group relative overflow-hidden rounded-2xl border border-white/10 bg-ink-800 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]"
-      >
-        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="ml-3 truncate rounded-full bg-white/5 px-3 py-1 font-mono text-[10px] text-paper-mute">
-            {project.live.replace(/^https?:\/\//, "")}
-          </span>
-        </div>
-        <div className="relative aspect-[16/10] overflow-hidden">
-          <motion.div style={{ x: imgX, y: imgY }} className="absolute inset-[-4%]">
-            <Image
-              src={images[project.image]}
-              alt={`${project.title} screenshot`}
-              fill
-              sizes="(min-width: 1024px) 55vw, 95vw"
-              placeholder="blur"
-              className="object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
-            />
-          </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-30" />
-        </div>
-      </motion.div>
-    </a>
-  );
-}
-
-function FeaturedProject({ project, index }) {
-  const flip = index % 2 === 1;
-  return (
-    <article className="grid items-center gap-10 border-t border-white/10 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
-      <motion.div
-        className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}
-        initial={{ opacity: 0, y: 60, clipPath: "inset(12% 6% 0% 6% round 16px)" }}
-        whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 16px)" }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 1.2, ease: EASE }}
-      >
-        <Preview project={project} />
-      </motion.div>
-
-      <div className={`lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-        <Reveal className="flex items-center gap-4">
-          <span className="font-mono text-xs text-signal">{String(index + 1).padStart(2, "0")}</span>
-          <span className="label">{project.kind}</span>
-        </Reveal>
-        <h3 className="mt-5 text-5xl font-semibold tracking-tight sm:text-6xl">
-          <MaskText text={project.title} />
-        </h3>
-        <Reveal delay={0.1} className="mt-5 max-w-md text-lg leading-relaxed text-paper-dim">
-          {project.description}
-        </Reveal>
-        <Reveal delay={0.15}>
-          <ul className="mt-7 flex flex-wrap items-center gap-2" aria-label="Built with">
-            {project.stack.map((id) => (
-              <li key={id} className="chip">
-                <TechIcon id={id} size={13} colored title={false} />
-                {tech[id].name}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-        <Reveal delay={0.2} className="mt-9 flex flex-wrap gap-3">
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full bg-paper px-5 py-3 text-sm font-medium text-ink transition-colors duration-300 hover:bg-signal"
-          >
-            Live demo <ExternalArrow />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-          <a
-            href={project.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium transition-colors duration-300 hover:border-signal hover:text-signal"
-          >
-            <TechIcon id="github" size={15} title={false} /> Source <ExternalArrow />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        </Reveal>
-      </div>
-    </article>
-  );
-}
-
-/* ---------- Illustrative visuals for private client work ---------- */
 function VoiceVisual() {
   return (
-    <div className="flex h-full flex-col justify-between p-5">
-      <div className="flex items-center gap-2 font-mono text-[10px] uppercase text-paper-dim">
-        <span className="h-2 w-2 rounded-full bg-signal" /> agent · connected
+    <div className="flex h-full flex-col justify-between gap-4 p-6 sm:p-8">
+      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent" /> agent · connected
+        </span>
+        <span>webrtc · livekit</span>
       </div>
-      <div className="flex h-20 items-center justify-center gap-1">
-        {Array.from({ length: 28 }).map((_, i) => (
-          <span
-            key={i}
-            className="w-1 rounded-full bg-signal"
-            style={{ height: `${20 + Math.abs(Math.sin(i * 0.7)) * 70}%`, opacity: 0.35 + Math.abs(Math.cos(i * 0.4)) * 0.65 }}
-          />
+      <div className="flex h-24 items-center justify-center gap-[3px] sm:h-32" aria-hidden="true">
+        {BARS.map((b, i) => (
+          <span key={i} className="w-[4px] origin-center animate-bar rounded-full bg-accent" style={{ height: `${b.h}%`, animationDelay: `${b.delay}s`, opacity: b.o }} />
         ))}
       </div>
-      <div className="space-y-2">
-        <div className="h-2 w-3/4 rounded-full bg-white/15" />
-        <div className="ml-auto h-2 w-1/2 rounded-full bg-signal/40" />
+      <div className="space-y-2 text-[12px]">
+        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="w-fit max-w-[75%] rounded-2xl rounded-bl-sm border border-line bg-bg px-3 py-2 text-muted">
+          Caller speaking…
+        </motion.div>
+        <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45 }} className="ml-auto w-fit max-w-[75%] rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-on-accent">
+          Agent responding in real time
+        </motion.div>
       </div>
     </div>
   );
 }
 
 function CalendarVisual() {
-  const blocks = { 2: "bg-signal/70", 8: "bg-[#61DAFB]/60", 9: "bg-[#61DAFB]/60", 15: "bg-signal/40", 19: "bg-white/40", 24: "bg-signal/70", 26: "bg-[#61DAFB]/60" };
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+  const blocks = [
+    { d: 0, s: 0, l: 2, c: "accent" },
+    { d: 1, s: 1, l: 1, c: "fg" },
+    { d: 1, s: 3, l: 2, c: "accent" },
+    { d: 2, s: 0, l: 1, c: "fg" },
+    { d: 2, s: 2, l: 2, c: "warm", conflict: true },
+    { d: 3, s: 1, l: 3, c: "accent" },
+    { d: 4, s: 0, l: 1, c: "fg" },
+    { d: 4, s: 3, l: 2, c: "accent" },
+  ];
+  const tone = { accent: "bg-accent/15 border-accent/40 text-accent", fg: "bg-fg/[0.06] border-line text-muted", warm: "bg-warm/15 border-warm/50 text-warm" };
   return (
-    <div className="flex h-full flex-col p-5">
-      <div className="mb-3 grid grid-cols-7 gap-1 font-mono text-[9px] uppercase text-paper-mute">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <span key={i} className="text-center">{d}</span>
+    <div className="flex h-full flex-col p-6 sm:p-8">
+      <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+        <span>provider schedule</span>
+        <span className="text-warm">1 conflict resolved</span>
+      </div>
+      <div className="grid grid-cols-5 gap-2 font-mono text-[10px] uppercase text-subtle">
+        {days.map((d) => (
+          <span key={d}>{d}</span>
         ))}
       </div>
-      <div className="grid flex-1 grid-cols-7 grid-rows-4 gap-1">
-        {Array.from({ length: 28 }).map((_, i) => (
-          <span key={i} className={`rounded-md ${blocks[i] || "bg-white/[0.06]"}`} />
+      <div className="relative mt-2 grid flex-1 grid-cols-5 grid-rows-5 gap-2">
+        {Array.from({ length: 25 }).map((_, i) => (
+          <span key={i} className="rounded-md border border-dashed border-line" style={{ gridColumn: (i % 5) + 1, gridRow: Math.floor(i / 5) + 1 }} />
+        ))}
+        {blocks.map((b, i) => (
+          <motion.span
+            key={i}
+            className={`rounded-md border px-1.5 py-1 text-[9px] font-medium ${tone[b.c]} ${b.conflict ? "animate-pulse" : ""}`}
+            style={{ gridColumn: b.d + 1, gridRow: `${b.s + 1} / span ${b.l}` }}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1 + i * 0.05, duration: 0.4, ease: EASE }}
+          >
+            {b.conflict ? "rebook" : ""}
+          </motion.span>
         ))}
       </div>
     </div>
@@ -183,19 +109,28 @@ function CalendarVisual() {
 }
 
 function MarketVisual() {
+  const line = "M0 70 L25 62 L50 66 L75 48 L100 52 L125 38 L150 42 L175 26 L200 30 L225 16 L250 20";
   return (
-    <div className="flex h-full flex-col justify-between p-5">
-      <div className="flex gap-2 font-mono text-[10px] uppercase">
-        <span className="rounded-full bg-[#E8C468]/20 px-2 py-0.5 text-[#E8C468]">Gold</span>
-        <span className="rounded-full bg-white/10 px-2 py-0.5 text-paper-dim">Silver</span>
+    <div className="flex h-full flex-col justify-between gap-4 p-6 sm:p-8">
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2 font-mono text-[10px] uppercase">
+          <span className="rounded-full bg-[#C9A227]/15 px-2.5 py-1 text-[#A8861A] dark:text-[#E3C15A]">Gold</span>
+          <span className="rounded-full bg-raised px-2.5 py-1 text-muted">Silver</span>
+          <span className="rounded-full bg-raised px-2.5 py-1 text-muted">Platinum</span>
+        </div>
+        <span className="font-mono text-[10px] uppercase text-muted">ssr · ssg</span>
       </div>
-      <svg viewBox="0 0 200 80" className="w-full" aria-hidden="true">
-        <path d="M0 60 L20 52 L40 56 L60 40 L80 44 L100 30 L120 34 L140 20 L160 26 L180 12 L200 16" fill="none" stroke="#E8C468" strokeWidth="2" />
-        <path d="M0 60 L20 52 L40 56 L60 40 L80 44 L100 30 L120 34 L140 20 L160 26 L180 12 L200 16 L200 80 L0 80Z" fill="#E8C468" opacity="0.1" />
+      <svg viewBox="0 0 250 90" className="w-full" aria-hidden="true">
+        {[20, 45, 70].map((y) => (
+          <line key={y} x1="0" x2="250" y1={y} y2={y} className="stroke-line" strokeDasharray="2 4" />
+        ))}
+        <motion.path d={`${line} L250 90 L0 90Z`} fill="#C9A227" initial={{ opacity: 0 }} animate={{ opacity: 0.12 }} transition={{ delay: 0.6, duration: 0.8 }} />
+        <motion.path d={line} fill="none" stroke="#C9A227" strokeWidth="2.2" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: EASE }} />
+        <motion.circle cx="250" cy="20" r="4" fill="#C9A227" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.3 }} />
       </svg>
       <div className="flex gap-2">
-        <span className="h-7 flex-1 rounded-md bg-signal/80" />
-        <span className="h-7 flex-1 rounded-md border border-white/20" />
+        <span className="flex h-9 flex-1 items-center justify-center rounded-lg bg-fg text-[12px] font-medium text-bg">Buy</span>
+        <span className="flex h-9 flex-1 items-center justify-center rounded-lg border border-line text-[12px] font-medium">Sell</span>
       </div>
     </div>
   );
@@ -203,111 +138,175 @@ function MarketVisual() {
 
 const visuals = { voice: VoiceVisual, calendar: CalendarVisual, market: MarketVisual };
 
-function ClientWork() {
-  const [hovered, setHovered] = useState(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 200, damping: 24 });
-  const sy = useSpring(y, { stiffness: 200, damping: 24 });
-
+/** Framed preview: app-window chrome around an animated visual or a screenshot that tilts toward the pointer. */
+function Stage({ work }) {
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 150, damping: 18 });
+  const sry = useSpring(ry, { stiffness: 150, damping: 18 });
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    x.set(e.clientX - r.left);
-    y.set(e.clientY - r.top);
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 6);
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 6);
   };
-
-  const Visual = hovered !== null ? visuals[clientWork[hovered].visual] : null;
+  const reset = () => {
+    rx.set(0);
+    ry.set(0);
+  };
+  const Visual = work.visual ? visuals[work.visual] : null;
+  const url = work.live ? work.live.replace(/^https?:\/\//, "").replace(/\/$/, "") : `${work.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.internal`;
 
   return (
-    <div className="mt-28">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <h3 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Client &amp; product work <span className="font-serif font-normal italic text-paper-dim">— in production</span>
-        </h3>
-        <p className="label max-w-xs sm:text-right">Private codebases · visuals are illustrative</p>
-      </div>
-
-      <ul className="relative mt-10 border-t border-white/10" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
-        {/* Cursor-following preview (desktop) */}
-        <AnimatePresence>
-          {Visual && (
-            <motion.div
-              className="pointer-events-none absolute left-0 top-0 z-20 hidden h-48 w-72 overflow-hidden rounded-2xl border border-white/15 bg-ink-700 shadow-2xl lg:block"
-              style={{ x: sx, y: sy, translateX: "-50%", translateY: "-115%" }}
-              initial={{ opacity: 0, scale: 0.85, rotate: -4 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              aria-hidden="true"
-            >
-              <AnimatePresence mode="wait">
-                <motion.div key={hovered} className="h-full" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
-                  <Visual />
-                </motion.div>
-              </AnimatePresence>
+    <div className="[perspective:1400px]" onPointerMove={onMove} onPointerLeave={reset}>
+      <motion.div style={{ rotateX: srx, rotateY: sry }} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
+        <div className="flex items-center gap-1.5 border-b border-line bg-raised/60 px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+          <span className="ml-3 flex min-w-0 items-center gap-1.5 truncate rounded-md bg-bg px-2.5 py-1 font-mono text-[10px] text-muted">
+            {!work.live && (
+              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+                <rect x="2.5" y="5.5" width="7" height="5" rx="1" />
+                <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
+              </svg>
+            )}
+            <span className="truncate">{url}</span>
+          </span>
+        </div>
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={work.title} className="absolute inset-0" initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+              {Visual ? (
+                <>
+                  <div className="dot-grid absolute inset-0 opacity-70" aria-hidden="true" />
+                  <div className="relative h-full">
+                    <Visual />
+                  </div>
+                </>
+              ) : (
+                <Image src={images[work.image]} alt={`${work.title} screenshot`} fill sizes="(min-width: 1024px) 58vw, 92vw" placeholder="blur" className="object-cover object-top" />
+              )}
             </motion.div>
-          )}
-        </AnimatePresence>
-
-        {clientWork.map((item, i) => {
-          const V = visuals[item.visual];
-          return (
-            <motion.li
-              key={item.title}
-              onPointerEnter={() => setHovered(i)}
-              className="group relative grid gap-4 border-b border-white/10 py-8 transition-colors duration-500 hover:bg-white/[0.02] sm:grid-cols-12 sm:items-center lg:px-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
-            >
-              <span className="font-mono text-xs text-paper-mute sm:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-              <div className="sm:col-span-6">
-                <h4 className="text-2xl font-medium tracking-tight transition-transform duration-500 group-hover:translate-x-3 sm:text-3xl">{item.title}</h4>
-                <p className="mt-2 text-paper-dim">{item.description}</p>
-              </div>
-              <span className="label sm:col-span-2">{item.company}</span>
-              <ul className="flex gap-3 text-paper-mute sm:col-span-3 sm:justify-end" aria-label="Built with">
-                {item.stack.map((id) => (
-                  <li key={id} className="transition-colors duration-300 group-hover:text-paper" title={tech[id].name}>
-                    <TechIcon id={id} size={20} />
-                  </li>
-                ))}
-              </ul>
-              {/* Inline visual on touch/smaller screens */}
-              <div className="h-40 overflow-hidden rounded-xl border border-white/10 bg-ink-700 sm:col-span-12 lg:hidden" aria-hidden="true">
-                <V />
-              </div>
-            </motion.li>
-          );
-        })}
-      </ul>
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
-export default function Projects() {
+function Details({ work }) {
   return (
-    <section id="work" className="relative border-t border-white/10 py-28 sm:py-40" aria-labelledby="work-title">
+    <div className="mt-6">
+      <p className="max-w-2xl leading-relaxed text-muted">{work.description}</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {work.stack.map((id) => (
+          <TechChip key={id} id={id} />
+        ))}
+      </div>
+      {work.live ? (
+        <div className="mt-6 flex flex-wrap gap-2">
+          <a href={work.live} target="_blank" rel="noopener noreferrer" className="btn-primary group">
+            Live demo <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          <a href={work.repo} target="_blank" rel="noopener noreferrer" className="btn-ghost group">
+            <TechIcon id="github" size={14} title={false} /> Source
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+      ) : (
+        <p className="mt-6 flex items-center gap-2 font-mono text-[11px] text-subtle">
+          <span className="h-1 w-1 rounded-full bg-warm" aria-hidden="true" />
+          Private codebase — the visual is an illustration of the product, not a screenshot.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function WorkRow({ work, index, selected, onSelect, children }) {
+  return (
+    <li className="border-b border-line">
+      <button
+        type="button"
+        onClick={onSelect}
+        onPointerEnter={(e) => e.pointerType === "mouse" && onSelect()}
+        aria-expanded={selected}
+        className="group grid w-full grid-cols-[2.25rem_1fr_auto] items-center gap-3 py-5 text-left lg:py-7 xl:py-8"
+      >
+        <span className={`font-mono text-[11px] transition-colors ${selected ? "text-accent" : "text-subtle"}`}>{String(index + 1).padStart(2, "0")}</span>
+        <span className="min-w-0">
+          <span className={`block truncate text-h3 font-medium transition-[color,transform] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${selected ? "translate-x-1 text-fg" : "text-muted group-hover:text-fg"}`}>
+            {work.title}
+          </span>
+          <span className="mt-0.5 block truncate text-[13px] text-subtle">{work.meta}</span>
+        </span>
+        <span
+          className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+            work.type === "Production" ? "bg-warm/10 text-warm" : "bg-accent/10 text-accent"
+          }`}
+        >
+          {work.type}
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {children && selected && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="overflow-hidden">
+            <div className="pb-8">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </li>
+  );
+}
+
+export default function Projects() {
+  const [active, setActive] = useState(0);
+  const desktop = useIsDesktop();
+  const work = works[active];
+
+  return (
+    <section id="work" className="relative border-t border-line bg-raised/50 py-20 sm:py-28" aria-labelledby="work-title">
       <div className="shell">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div>
-            <SectionLabel index="04">Selected work</SectionLabel>
-            <h2 id="work-title" className="mt-8 text-display font-semibold">
-              <MaskText text="Things I've" className="block" />
-              <MaskText text="designed & shipped" className="block font-serif font-normal italic text-paper/90" delay={0.15} />
-            </h2>
-          </div>
-          <p className="max-w-sm text-paper-dim">Personal builds you can open and inspect, followed by the production products I've worked on with my teams.</p>
-        </div>
+        <SectionHeader
+          index="04"
+          kicker="Selected work"
+          id="work-title"
+          title="Products in production,"
+          accent="builds you can open."
+          intro="Client products I've engineered with my teams (private codebases, illustrated), followed by a personal project with a live demo and source."
+        />
 
-        <div className="mt-20">
-          {projects.map((p, i) => (
-            <FeaturedProject key={p.title} project={p} index={i} />
-          ))}
-        </div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          <Reveal className="min-w-0 lg:col-span-5">
+            <ul className="border-t border-line">
+              {works.map((w, i) => (
+                <WorkRow key={w.title} work={w} index={i} selected={active === i} onSelect={() => setActive(i)}>
+                  {!desktop && (
+                    <>
+                      <Stage work={w} />
+                      <Details work={w} />
+                    </>
+                  )}
+                </WorkRow>
+              ))}
+            </ul>
+            <p className="mt-5 hidden font-mono text-[11px] text-subtle lg:block">Hover a row to preview →</p>
+          </Reveal>
 
-        <ClientWork />
+          {desktop && (
+            <Reveal delay={0.1} className="min-w-0 lg:col-span-7">
+              <div className="sticky top-24">
+                <Stage work={work} />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={work.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+                    <Details work={work} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </Reveal>
+          )}
+        </div>
       </div>
     </section>
   );

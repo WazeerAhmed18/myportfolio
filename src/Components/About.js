@@ -4,155 +4,131 @@ import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { about, profile } from "@/data/portfolio";
 import avatar from "@/assets/snap-avatar.png";
-import SectionLabel from "./ui/SectionLabel";
-import { Reveal } from "./ui/Reveal";
+import SectionHeader from "./ui/SectionHeader";
+import { Reveal, EASE } from "./ui/Reveal";
 
 /** Each word brightens as the paragraph scrolls through the viewport. */
 function ScrubText({ text }) {
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 45%"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 55%"] });
   const words = text.split(" ");
   return (
-    <p ref={ref} className="text-[clamp(1.6rem,3.4vw,3.2rem)] font-medium leading-[1.15] tracking-tight">
+    <p ref={ref} className="text-[clamp(1.2rem,1.9vw,1.55rem)] font-medium leading-[1.4] tracking-[-0.015em]">
       <span className="sr-only">{text}</span>
-      {words.map((word, i) => {
-        const start = i / words.length;
-        const end = start + 1 / words.length;
-        return <Word key={i} progress={scrollYProgress} range={[start, end]} word={word} />;
-      })}
+      {words.map((word, i) => (
+        <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} word={word} />
+      ))}
     </p>
   );
 }
 
 function Word({ progress, range, word }) {
-  const opacity = useTransform(progress, range, [0.15, 1]);
+  const opacity = useTransform(progress, range, [0.2, 1]);
   const highlight = /voice|dashboard|calendar|instant|truth/i.test(word);
   return (
-    <span aria-hidden="true" className="relative mr-[0.25em] inline-block">
-      <motion.span style={{ opacity }} className={highlight ? "font-serif font-normal italic text-signal" : ""}>
-        {word}
-      </motion.span>
-    </span>
+    <motion.span aria-hidden="true" style={{ opacity }} className={`mr-[0.25em] inline-block ${highlight ? "text-accent" : ""}`}>
+      {word}
+    </motion.span>
+  );
+}
+
+function Portrait() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const ring = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const lift = useTransform(scrollYProgress, [0, 1], [16, -16]);
+
+  return (
+    <div ref={ref} className="relative overflow-hidden rounded-[28px] border border-line bg-surface">
+      <div className="relative aspect-[4/5]">
+        <div className="dot-grid absolute inset-0" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_58%,rgb(var(--accent)/0.16),transparent_62%)]" aria-hidden="true" />
+        <motion.svg style={{ rotate: ring }} viewBox="0 0 200 200" className="absolute left-1/2 top-[46%] w-[86%] -translate-x-1/2 -translate-y-1/2 text-fg/30" aria-hidden="true">
+          <defs>
+            <path id="about-ring" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
+          </defs>
+          <text className="fill-current font-mono text-[8.5px] uppercase tracking-[0.34em]">
+            <textPath href="#about-ring">React · Next.js · TypeScript · Node.js · Real-time · Chennai ·</textPath>
+          </text>
+        </motion.svg>
+        <motion.div style={{ y: lift }} className="absolute inset-x-[8%] bottom-[72px] top-[7%]">
+          <motion.div
+            className="relative h-full w-full"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 1.1, ease: EASE }}
+          >
+            <span className="absolute bottom-[-1%] left-1/2 h-[4%] w-[58%] -translate-x-1/2 rounded-[50%] bg-fg/20 blur-md" aria-hidden="true" />
+            <Image
+              src={avatar}
+              alt="3D avatar of Wazeer Ahmed sitting in an office chair, working on a laptop"
+              fill
+              sizes="(min-width: 1024px) 34vw, (min-width: 640px) 70vw, 90vw"
+              className="object-contain object-bottom"
+            />
+          </motion.div>
+        </motion.div>
+        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-line bg-bg/80 px-4 py-2.5 backdrop-blur-md">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">{profile.location.split(",").slice(-2).join(",").trim()}</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-accent">{profile.title}</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default function About() {
-  const imgRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: imgRef, offset: ["start end", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], [-12, 12]);
-  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, 120]);
-
   return (
-    <section id="about" className="relative py-28 sm:py-40" aria-labelledby="about-title">
+    <section id="about" className="relative border-t border-line py-20 sm:py-28" aria-labelledby="about-title">
       <div className="shell">
-        <SectionLabel index="01">About me</SectionLabel>
-        <h2 id="about-title" className="sr-only">
-          About {profile.name}
-        </h2>
+        <SectionHeader index="01" kicker="About" id="about-title" title="Interfaces people trust," accent="and the systems behind them." />
 
-        <div className="mt-12 max-w-6xl">
-          <ScrubText text={about.lead} />
-        </div>
-
-        <div className="mt-24 grid gap-14 lg:grid-cols-12 lg:gap-10">
-          {/* Portrait panel */}
-          <div ref={imgRef} className="relative lg:col-span-5">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-white/10 bg-ink-800">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(212,255,58,0.16),transparent_60%)]" />
-              <motion.svg
-                style={{ rotate: ringRotate }}
-                viewBox="0 0 200 200"
-                className="absolute left-1/2 top-[52%] w-[88%] -translate-x-1/2 -translate-y-1/2 text-paper/25"
-                aria-hidden="true"
-              >
-                <defs>
-                  <path id="ring" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" />
-                </defs>
-                <text className="fill-current font-mono text-[9px] uppercase tracking-[0.32em]">
-                  <textPath href="#ring">Full stack · React · Next.js · Node.js · AI voice · Chennai ·</textPath>
-                </text>
-              </motion.svg>
-              {/* Avatar: padded so the full figure, chair and feet clear the caption pill */}
-              <motion.div style={{ y: imgY }} className="absolute inset-x-[6%] bottom-[84px] top-[6%]">
-                <motion.div
-                  className="relative h-full w-full"
-                  initial={{ opacity: 0, y: 48, scale: 0.94 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  {/* Floor shadow breathes with the float */}
-                  <motion.span
-                    aria-hidden="true"
-                    className="absolute bottom-[-2%] left-1/2 h-[5%] w-[62%] -translate-x-1/2 rounded-[50%] bg-black/60 blur-md"
-                    animate={{ scaleX: [1, 0.9, 1], opacity: [0.7, 0.45, 0.7] }}
-                    transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-                  />
-                  <motion.div
-                    className="relative h-full w-full"
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-                  >
-                    <Image
-                      src={avatar}
-                      alt="3D avatar of Wazeer Ahmed sitting in an office chair, working on a laptop"
-                      fill
-                      sizes="(min-width: 1024px) 38vw, (min-width: 640px) 80vw, 90vw"
-                      className="object-contain object-bottom drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]"
-                    />
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-full border border-white/10 bg-ink/70 px-4 py-2.5 backdrop-blur-md">
-                <span className="font-mono text-[11px] uppercase tracking-widest text-paper-dim">{profile.location.split(",").slice(-2).join(",")}</span>
-                <span className="font-mono text-[11px] uppercase tracking-widest text-signal">{profile.title}</span>
-              </div>
+        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <Reveal className="lg:col-span-4 lg:col-start-1">
+            <div className="lg:sticky lg:top-24">
+              <Portrait />
             </div>
-          </div>
+          </Reveal>
 
-          {/* Story + approach */}
-          <div className="flex flex-col lg:col-span-6 lg:col-start-7">
-            {about.paragraphs.map((p, i) => (
-              <Reveal key={i} delay={i * 0.1} className="mb-6 max-w-xl text-lg leading-relaxed text-paper-dim">
-                {p}
-              </Reveal>
-            ))}
+          <div className="lg:col-span-8 lg:pl-6">
+            <ScrubText text={about.lead} />
 
-            <Reveal className="mt-6 grid grid-cols-3 border-y border-white/10">
+            <div className="mt-10 grid gap-6 text-muted md:grid-cols-2">
+              {about.paragraphs.map((p, i) => (
+                <Reveal key={i} delay={i * 0.08}>
+                  <p className="leading-relaxed">{p}</p>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal className="mt-10 grid grid-cols-3 overflow-hidden rounded-2xl border border-line bg-surface">
               {about.facts.map((f, i) => (
-                <div key={f.label} className={`py-6 ${i > 0 ? "border-l border-white/10 pl-5" : ""}`}>
-                  <div className="text-2xl font-semibold tracking-tight sm:text-3xl">{f.value}</div>
-                  <div className="label mt-1">{f.label}</div>
+                <div key={f.label} className={`p-4 sm:p-5 ${i > 0 ? "border-l border-line" : ""}`}>
+                  <div className="text-xl font-semibold tracking-tight sm:text-2xl">{f.value}</div>
+                  <div className="label mt-1 !text-[10px] sm:!text-[11px]">{f.label}</div>
                 </div>
               ))}
             </Reveal>
 
             <h3 className="label mt-14">How I build</h3>
-            <ol className="mt-4">
+            <ol className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
               {about.principles.map((p, i) => (
-                <Reveal as="li" key={p.title} delay={i * 0.08} className="group border-b border-white/10 py-6">
-                  <div className="flex gap-6">
-                    <span className="font-mono text-xs text-signal">0{i + 1}</span>
-                    <div>
-                      <h4 className="text-xl font-medium tracking-tight transition-transform duration-500 group-hover:translate-x-2">
-                        {p.title}
-                      </h4>
-                      <p className="mt-2 max-w-md text-paper-dim">{p.body}</p>
-                    </div>
-                  </div>
+                <Reveal as="li" key={p.title} delay={i * 0.08} className="group bg-surface p-5 transition-colors duration-300 hover:bg-raised">
+                  <span className="font-mono text-[11px] text-accent">0{i + 1}</span>
+                  <h4 className="mt-3 font-medium tracking-tight">{p.title}</h4>
+                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{p.body}</p>
                 </Reveal>
               ))}
             </ol>
 
-            <Reveal className="mt-10">
-              <h3 className="label">Currently into</h3>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {about.interests.map((x) => (
-                  <li key={x} className="chip transition-colors hover:border-signal/50 hover:text-signal">
-                    {x}
-                  </li>
-                ))}
-              </ul>
+            <Reveal className="mt-10 flex flex-wrap items-center gap-2">
+              <span className="label mr-2">Currently into</span>
+              {about.interests.map((x) => (
+                <span key={x} className="chip transition-colors hover:border-accent/50 hover:text-accent">
+                  {x}
+                </span>
+              ))}
             </Reveal>
           </div>
         </div>
