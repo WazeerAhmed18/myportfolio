@@ -9,8 +9,6 @@ import {
   SiNodedotjs,
   SiExpress,
   SiPython,
-  SiMongodb,
-  SiFirebase,
   SiPostgresql,
   SiMysql,
   SiGit,
@@ -21,7 +19,7 @@ import {
   SiFigma,
   SiRedux,
 } from "react-icons/si";
-import { TbApi } from "react-icons/tb";
+import { TbApi, TbHierarchy2 } from "react-icons/tb";
 
 /**
  * Technology registry: official brand marks (Simple Icons via react-icons)
@@ -38,12 +36,12 @@ export const tech = {
   css: { name: "CSS3", Icon: SiCss3, color: "#1572B6" },
   tailwind: { name: "Tailwind CSS", Icon: SiTailwindcss, color: "#06B6D4" },
   redux: { name: "Redux", Icon: SiRedux, color: "#764ABC" },
+  // React's built-in state-sharing API has no brand mark; a tree glyph in React blue.
+  contextapi: { name: "Context API", Icon: TbHierarchy2, color: "#61DAFB" },
   nodejs: { name: "Node.js", Icon: SiNodedotjs, color: "#5FA04E" },
   express: { name: "Express.js", Icon: SiExpress, color: null },
   python: { name: "Python", Icon: SiPython, color: "#3776AB" },
   rest: { name: "REST APIs", Icon: TbApi, color: "rgb(var(--accent))" },
-  mongodb: { name: "MongoDB", Icon: SiMongodb, color: "#47A248" },
-  firebase: { name: "Firebase", Icon: SiFirebase, color: "#FFCA28" },
   postgresql: { name: "PostgreSQL", Icon: SiPostgresql, color: "#4169E1" },
   mysql: { name: "MySQL", Icon: SiMysql, color: "#4479A1" },
   git: { name: "Git", Icon: SiGit, color: "#F05032" },

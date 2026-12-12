@@ -121,15 +121,6 @@ export default function About() {
                 </Reveal>
               ))}
             </ol>
-
-            <Reveal className="mt-10 flex flex-wrap items-center gap-2">
-              <span className="label mr-2">Currently into</span>
-              {about.interests.map((x) => (
-                <span key={x} className="chip transition-colors hover:border-accent/50 hover:text-accent">
-                  {x}
-                </span>
-              ))}
-            </Reveal>
           </div>
         </div>
       </div>

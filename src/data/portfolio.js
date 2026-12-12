@@ -17,7 +17,7 @@ export const profile = {
   intro:
     "I build fast, considered web products end to end — the interfaces people touch and the services that keep them honest.",
   summary:
-    "From scheduling and billing in healthcare EHR systems to real-time AI voice agents on LiveKit, I work across React, Next.js and TypeScript on the front, and Node.js, REST APIs and databases on the back.",
+    "From scheduling and billing in healthcare EHR systems to real-time AI voice agents on LiveKit, I work across React, Next.js, JavaScript and TypeScript on the front and Node.js, REST APIs and databases on the back.",
   location: "Kodambakkam, Chennai, India",
   timezone: "Asia/Kolkata",
   resume: "/CV1.pdf",
@@ -47,14 +47,13 @@ export const about = {
     "I'm a developer who cares about the space between design and data — where a calendar has to respect a provider's availability, a voice agent has to feel instant, and a dashboard has to tell the truth at a glance.",
   paragraphs: [
     "I studied engineering at Rajalakshmi Engineering College (2019–2023), and since 2024 I've shipped production work across three teams: a precious-metals platform in Next.js at Weboin, clinical scheduling and billing at CapMinds, and AI-powered voice agent interfaces at Vknowlabs.",
-    "Today I work across the stack — React, Next.js and TypeScript up front; Node.js, Express and REST APIs behind; Docker and Git to get it all into production. Lately I'm most interested in real-time systems: streaming audio, live state, and interfaces that stay calm while a lot happens underneath.",
+    "Today I work across the stack — React, Next.js, JavaScriptand TypeScript up front; Node.js, Express and REST APIs behind; Docker and Git to get it all into production. Lately I'm most interested in real-time systems: streaming audio, live state, and interfaces that stay calm while a lot happens underneath.",
   ],
   principles: [
     { title: "Interfaces are contracts", body: "Every screen makes promises about state. I design components so that loading, empty and error are first-class, not afterthoughts." },
     { title: "Close to the backend", body: "I like owning the API shape a UI depends on — validation, access rules and data flow — so the front end stays simple." },
     { title: "Ship, measure, refine", body: "Containerised, version-controlled, deployed early. Small reviewed increments beat big rewrites." },
   ],
-  interests: ["Real-time & voice UIs", "Design systems", "Healthcare workflows", "Developer experience", "Motion design"],
   facts: [
     { value: "03", label: "Product teams" },
     { value: "2024", label: "Shipping since" },
@@ -116,9 +115,9 @@ export const experience = [
 ];
 
 export const skillGroups = [
-  { id: "frontend", label: "Frontend", skills: ["react", "nextjs", "javascript", "typescript", "html", "css", "tailwind"] },
+  { id: "frontend", label: "Frontend", skills: ["react", "nextjs", "javascript", "typescript", "redux", "contextapi", "html", "css", "tailwind"] },
   { id: "backend", label: "Backend", skills: ["nodejs", "express", "python", "rest"] },
-  { id: "database", label: "Database", skills: ["mongodb", "firebase", "postgresql", "mysql"] },
+  { id: "database", label: "Database", skills: ["postgresql", "mysql"] },
   { id: "tools", label: "Tools", skills: ["git", "github", "docker", "vscode", "postman", "livekit", "figma"] },
 ];
 
@@ -142,8 +141,8 @@ export const projects = [
 /** Professional work — private codebases, so no public links. */
 export const clientWork = [
   {
-    title: "AI Voice Agent Console",
-    company: "AllSec",
+    title: "AllSec AI Voice Agent",
+    company: "Vknowlabs",
     description: "Real-time interfaces and dashboards for AI-powered voice agents.",
     stack: ["nextjs", "typescript", "livekit"],
     visual: "voice",

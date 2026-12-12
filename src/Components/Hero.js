@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { experience, profile } from "@/data/portfolio";
-import { tech } from "@/data/tech";
 import { EASE } from "./ui/Reveal";
 import Magnetic from "./ui/Magnetic";
 import TechIcon from "./ui/TechIcon";
@@ -11,7 +10,6 @@ import { usePalette, ShortcutHint } from "./CommandPalette";
 import VoiceOrb from "./VoiceOrb";
 import { useIntroDone } from "./AppShell";
 
-const CORE = ["react", "nextjs", "typescript", "javascript", "nodejs"];
 
 function useLocalTime(timeZone) {
   const [time, setTime] = useState("");
@@ -56,25 +54,7 @@ const rise = (ready, delay) => ({
   transition: { duration: 0.9, ease: EASE, delay },
 });
 
-function FloatingChip({ id, x, y, className, delay, ready }) {
-  return (
-    <motion.div style={{ x, y }} className={`absolute z-10 ${className}`} aria-hidden="true">
-      <motion.div
-        className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-[12px] font-medium shadow-soft"
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-        transition={{ duration: 0.8, ease: EASE, delay }}
-      >
-        <TechIcon id={id} size={15} colored title={false} />
-        {tech[id].name}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function OrbStage({ mx, my, ready }) {
-  const near = { x: useTransform(mx, (v) => v * -18), y: useTransform(my, (v) => v * -18) };
-  const far = { x: useTransform(mx, (v) => v * 26), y: useTransform(my, (v) => v * 26) };
+function OrbStage({ ready }) {
   const current = experience[0];
 
   return (
@@ -108,10 +88,6 @@ function OrbStage({ mx, my, ready }) {
         </div>
       </div>
 
-      <FloatingChip id="react" {...near} className="-left-5 top-[18%] sm:-left-10" delay={0.9} ready={ready} />
-      <FloatingChip id="nextjs" {...far} className="-right-3 top-[34%] sm:-right-8" delay={1.0} ready={ready} />
-      <FloatingChip id="typescript" {...far} className="-left-4 bottom-[30%] hidden sm:block sm:-left-12" delay={1.1} ready={ready} />
-      <FloatingChip id="nodejs" {...near} className="-right-2 bottom-[24%] hidden sm:block sm:-right-6" delay={1.2} ready={ready} />
     </motion.div>
   );
 }
@@ -123,10 +99,6 @@ export default function Hero() {
   const { open: openPalette } = usePalette();
   const current = experience[0];
 
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const smx = useSpring(mx, { stiffness: 60, damping: 18 });
-  const smy = useSpring(my, { stiffness: 60, damping: 18 });
 
   const onMove = (e) => {
     const el = sectionRef.current;
@@ -134,8 +106,6 @@ export default function Hero() {
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${e.clientX - r.left}px`);
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    mx.set(e.clientX / window.innerWidth - 0.5);
-    my.set(e.clientY / window.innerHeight - 0.5);
   };
 
   const nameChars = profile.name.split("");
@@ -203,22 +173,10 @@ export default function Hero() {
               <ShortcutHint /> to navigate
             </button>
           </motion.div>
-
-          <motion.div {...rise(ready, 0.82)} className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6">
-            <span className="label">Core stack</span>
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {CORE.map((id) => (
-                <li key={id} className="flex items-center gap-1.5 text-[13px] text-muted">
-                  <TechIcon id={id} size={15} colored title={false} />
-                  {tech[id].name}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
         </div>
 
         <div className="lg:col-span-5">
-          <OrbStage mx={smx} my={smy} ready={ready} />
+          <OrbStage ready={ready} />
         </div>
       </div>
 

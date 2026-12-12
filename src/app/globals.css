@@ -265,6 +265,226 @@ html[data-intro] {
   }
 }
 
+/* ---------- Skills: stack diagram ---------- */
+.stack-aura {
+  position: absolute;
+  inset: 15% -10% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(35% 40% at 15% 30%, rgb(14 165 233 / 0.08), transparent 70%),
+    radial-gradient(30% 35% at 40% 60%, rgb(16 185 129 / 0.06), transparent 70%),
+    radial-gradient(30% 35% at 20% 90%, rgb(245 158 11 / 0.06), transparent 70%),
+    radial-gradient(30% 50% at 85% 50%, rgb(139 92 246 / 0.08), transparent 70%);
+  filter: blur(24px);
+}
+.stack-layer,
+.stack-rail {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgb(var(--line));
+  box-shadow: 0 1px 0 rgb(var(--fg) / 0.03), 0 16px 36px -28px rgb(var(--shadow) / 0.4);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+.stack-layer {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem 1.2rem 1.6rem;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--cat) 10%, rgb(var(--surface))) 0%, rgb(var(--surface)) 42%);
+}
+@media (min-width: 640px) {
+  .stack-layer {
+    grid-template-columns: 11.5rem 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.15rem 1.4rem 1.15rem 1.8rem;
+  }
+}
+/* Colour spine on the leading edge of each layer. */
+.stack-layer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--cat), color-mix(in srgb, var(--cat) 35%, transparent));
+}
+.stack-rail {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 1.15rem 1.2rem 1.2rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cat) 10%, rgb(var(--surface))) 0%, rgb(var(--surface)) 40%);
+}
+@media (min-width: 640px) {
+  .stack-rail {
+    padding: 1.25rem 1.4rem 1.4rem;
+  }
+}
+.stack-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cat), transparent);
+  opacity: 0.8;
+}
+.stack-layer:hover,
+.stack-rail:hover {
+  border-color: color-mix(in srgb, var(--cat) 40%, rgb(var(--line)));
+  box-shadow: 0 1px 0 rgb(var(--fg) / 0.03), 0 22px 44px -28px color-mix(in srgb, var(--cat) 60%, transparent);
+}
+.stack-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(300px circle at var(--mx) var(--my), color-mix(in srgb, var(--cat) 14%, transparent), transparent 70%);
+  transition: opacity 0.5s;
+}
+.stack-layer:hover .stack-sheen,
+.stack-rail:hover .stack-sheen {
+  opacity: 1;
+}
+.stack-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--cat) 70%, rgb(var(--muted)));
+}
+.stack-node {
+  height: 7px;
+  width: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--cat);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat) 20%, transparent);
+}
+.stack-chip,
+.stack-tool {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(var(--fg));
+  transition: border-color 0.35s, background-color 0.35s, box-shadow 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stack-chip {
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--line));
+  background: rgb(var(--bg) / 0.65);
+  padding: 0 0.85rem 0 0.3rem;
+}
+.stack-chip-icon {
+  display: grid;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--brand) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 20%, transparent);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s;
+}
+.stack-chip:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 55%, rgb(var(--line)));
+  background: color-mix(in srgb, var(--brand) 7%, rgb(var(--surface)));
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--brand) 75%, transparent);
+}
+.stack-tool {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 0.35rem 0.5rem 0.35rem 0.35rem;
+}
+@media (min-width: 1024px) {
+  .stack-tool {
+    flex: 1;
+    border-radius: 0;
+    border-top-color: rgb(var(--line));
+  }
+  .stack-tool:first-child {
+    border-top-color: transparent;
+  }
+}
+.stack-tool:hover {
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--brand) 45%, rgb(var(--line)));
+  background: color-mix(in srgb, var(--brand) 7%, rgb(var(--surface)));
+  transform: translateX(3px);
+}
+.stack-chip:hover .stack-chip-icon,
+.stack-tool:hover .stack-chip-icon {
+  transform: rotate(-8deg) scale(1.08);
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+}
+/* The hop between layers. */
+.stack-link {
+  position: relative;
+  min-height: 2.25rem;
+  flex: 1;
+}
+.stack-link-wire {
+  position: absolute;
+  left: 2.35rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--from), var(--to));
+  opacity: 0.45;
+}
+.stack-link-pulse {
+  position: absolute;
+  left: calc(2.35rem - 2px);
+  top: -4px;
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--to);
+  box-shadow: 0 0 10px 1px var(--to);
+  animation: stack-flow 2.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+.stack-link-label {
+  position: absolute;
+  left: 3.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgb(var(--subtle));
+}
+@keyframes stack-flow {
+  0% { top: -4px; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { top: calc(100% - 2px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-link-pulse { animation: none; opacity: 0; }
+  .stack-chip,
+  .stack-tool,
+  .stack-chip-icon { transition: none; }
+  .stack-chip:hover,
+  .stack-tool:hover,
+  .stack-chip:hover .stack-chip-icon,
+  .stack-tool:hover .stack-chip-icon { transform: none; }
+}
+
 /* ---------- Theme switching ---------- */
 /* Fallback (no View Transitions): briefly cross-fade colours everywhere. */
 .theme-fade,

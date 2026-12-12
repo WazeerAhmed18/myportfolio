@@ -65,7 +65,7 @@ function Scene({ value, status, duplicate }) {
         <div className="relative">
           <p className="intro-fade label absolute bottom-full left-0 mb-5 flex items-center gap-2 sm:mb-7" style={{ animationDelay: "350ms" }}>
             <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent" />
-            Full-stack developer
+            Software Engineer
             <span className="hidden text-subtle sm:inline">· React · Next.js · Node.js</span>
           </p>
 

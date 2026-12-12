@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { experience } from "@/data/portfolio";
 import SectionHeader from "./ui/SectionHeader";
 import { Reveal, EASE } from "./ui/Reveal";
-import { TechChip } from "./ui/TechIcon";
 
 function RoleTab({ job, index, selected, onSelect, onKeyDown, tabRef }) {
   return (
@@ -78,13 +77,6 @@ function RolePanel({ job, index }) {
           </motion.li>
         ))}
       </ol>
-
-      <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-line pt-6">
-        <span className="label mr-2">Stack</span>
-        {job.stack.map((id) => (
-          <TechChip key={id} id={id} />
-        ))}
-      </div>
     </motion.div>
   );
 }

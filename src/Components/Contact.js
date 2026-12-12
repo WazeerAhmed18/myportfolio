@@ -9,7 +9,7 @@ import { Reveal, EASE } from "./ui/Reveal";
 import Magnetic from "./ui/Magnetic";
 
 const socialIcons = { linkedin: FaLinkedinIn, github: SiGithub, whatsapp: SiWhatsapp };
-const topics = ["Full-time role", "Freelance project", "Collaboration", "Just saying hi"];
+const TOPIC = "Full-time opportunity";
 
 function useLocalTime(timeZone) {
   const [time, setTime] = useState("");
@@ -73,7 +73,7 @@ function CopyEmail() {
  * visitor's mail client rather than pretending to send it.
  */
 function ContactForm() {
-  const [form, setForm] = useState({ name: "", email: "", message: "", topic: topics[0] });
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -86,19 +86,19 @@ function ContactForm() {
     if (form.message.trim().length < 10) next.message = "A little more detail, please (10+ characters).";
     setErrors(next);
     if (Object.keys(next).length) return;
-    const subject = `${form.topic} — from ${form.name}`;
+    const subject = `${TOPIC} — from ${form.name}`;
     const body = `${form.message}\n\n— ${form.name}\n${form.email}`;
     window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setStatus("opened");
   };
 
-  const field = ({ id, label, type = "text", textarea, autoComplete, placeholder }) => (
-    <div>
+  const field = ({ id, label, type = "text", textarea, autoComplete, placeholder, grow }) => (
+    <div className={grow ? "flex flex-1 flex-col" : undefined}>
       <label htmlFor={id} className="mb-2 block text-[13px] font-medium">
         {label}
       </label>
       {textarea ? (
-        <textarea id={id} rows={5} value={form[id]} onChange={set(id)} placeholder={placeholder} className="field resize-none" aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `${id}-err` : undefined} />
+        <textarea id={id} rows={5} value={form[id]} onChange={set(id)} placeholder={placeholder} className={`field resize-none ${grow ? "min-h-[140px] flex-1" : ""}`} aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `${id}-err` : undefined} />
       ) : (
         <input id={id} type={type} value={form[id]} onChange={set(id)} placeholder={placeholder} autoComplete={autoComplete} className="field" aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `${id}-err` : undefined} />
       )}
@@ -113,28 +113,24 @@ function ContactForm() {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-[24px] border border-line bg-surface p-6 shadow-soft sm:p-8">
-      <fieldset>
-        <legend className="mb-3 text-[13px] font-medium">I&apos;m reaching out about</legend>
-        <div className="flex flex-wrap gap-2">
-          {topics.map((t) => (
-            <label key={t} className="cursor-pointer">
-              <input type="radio" name="topic" value={t} checked={form.topic === t} onChange={set("topic")} className="peer sr-only" />
-              <span className="inline-block rounded-full border border-line px-3.5 py-1.5 text-[13px] text-muted transition-colors duration-300 hover:border-fg/40 peer-checked:border-fg peer-checked:bg-fg peer-checked:text-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                {t}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <form onSubmit={submit} noValidate className="flex h-full flex-col rounded-[24px] border border-line bg-surface p-6 shadow-soft sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+        <p className="text-[13px] font-medium text-muted">I&apos;m reaching out about</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-fg px-3.5 py-1.5 text-[13px] font-medium text-bg">
+          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M2.5 6.2 5 8.5l4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {TOPIC}
+        </p>
+      </div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         {field({ id: "name", label: "Your name", autoComplete: "name", placeholder: "Jane Doe" })}
         {field({ id: "email", label: "Your email", type: "email", autoComplete: "email", placeholder: "jane@company.com" })}
       </div>
-      <div className="mt-5">{field({ id: "message", label: "Message", textarea: true, placeholder: "Tell me about the role, idea or problem…" })}</div>
+      <div className="mt-5 flex flex-1 flex-col">{field({ id: "message", label: "Message", textarea: true, grow: true, placeholder: "Tell me about the role, the team and what you’re building…" })}</div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <p className="max-w-xs text-[13px] text-muted" aria-live="polite">
           {status === "opened" ? "Your email app should open with the message ready to send." : "Opens your email app with everything filled in."}
         </p>
@@ -166,17 +162,17 @@ export default function Contact() {
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-4 lg:col-span-5">
+          <div className="flex flex-col gap-4 lg:col-span-5">
             <Reveal>
               <CopyEmail />
             </Reveal>
-            <Reveal delay={0.05}>
-              <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
+            <Reveal delay={0.05} className="flex flex-1 flex-col">
+              <ul className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
                 {contact.socials.map((s, i) => {
                   const Icon = socialIcons[s.id];
                   return (
-                    <li key={s.id} className={i > 0 ? "border-t border-line" : ""}>
-                      <a href={s.href} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-300 hover:bg-raised">
+                    <li key={s.id} className={`flex flex-1 ${i > 0 ? "border-t border-line" : ""}`}>
+                      <a href={s.href} target="_blank" rel="noopener noreferrer" className="group flex flex-1 items-center justify-between gap-4 px-5 py-4 transition-colors duration-300 hover:bg-raised">
                         <span className="flex items-center gap-3">
                           <span className="grid h-9 w-9 place-items-center rounded-full border border-line transition-colors duration-300 group-hover:border-fg group-hover:bg-fg group-hover:text-bg">
                             <Icon aria-hidden="true" size={14} />
@@ -199,17 +195,17 @@ export default function Contact() {
             <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
               <div className="rounded-2xl border border-line bg-surface p-5">
                 <p className="label">Based in</p>
-                <p className="mt-2 text-[14px] leading-snug">{profile.location}</p>
+                <p className="mt-2 text-[15px] font-medium leading-snug">{profile.location}</p>
               </div>
               <div className="rounded-2xl border border-line bg-surface p-5">
                 <p className="label">Local time</p>
-                <p className="mt-2 text-[14px] tabular-nums">{time || "—"}</p>
+                <p className="mt-2 text-[15px] font-medium tabular-nums">{time || "—"}</p>
               </div>
             </Reveal>
           </div>
 
           <motion.div
-            className="lg:col-span-7"
+            className="min-w-0 lg:col-span-7"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}

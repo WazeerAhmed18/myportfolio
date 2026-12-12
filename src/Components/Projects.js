@@ -6,7 +6,6 @@ import { projects, clientWork } from "@/data/portfolio";
 import netImg from "@/assets/net.png";
 import SectionHeader from "./ui/SectionHeader";
 import { Reveal, EASE } from "./ui/Reveal";
-import { TechChip } from "./ui/TechIcon";
 import TechIcon from "./ui/TechIcon";
 
 const images = { net: netImg };
@@ -198,11 +197,6 @@ function Details({ work }) {
   return (
     <div className="mt-6">
       <p className="max-w-2xl leading-relaxed text-muted">{work.description}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        {work.stack.map((id) => (
-          <TechChip key={id} id={id} />
-        ))}
-      </div>
       {work.live ? (
         <div className="mt-6 flex flex-wrap gap-2">
           <a href={work.live} target="_blank" rel="noopener noreferrer" className="btn-primary group">
